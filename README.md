@@ -1,122 +1,119 @@
-# PUCFlix
+# Trabalho Prático AEDs3
+Trabalho feito com base nas templates oferecidas no repositório [AEDsIII](https://github.com/kutova/AEDsIII), visando a criação de um sistema com a implementação de um CRUD das entidades *Série*, *Episódio* e *Ator*, com controle preciso do armazenamento em arquivos.
+- [Parte 1 do trabalho](https://github.com/L0L0VIS/TP-Aeds3)
+- [Parte 2 do trabalho](https://github.com/Mateus-Resende-Ottoni/AEDS3_TP2)
 
-Sistema de catálogo e gerenciamento de séries, episódios e atores — desenvolvido em Java puro com implementação manual de estruturas de dados avançadas persistidas em arquivo binário.
+# Participantes
+- [Mateus Resende Ottoni](https://github.com/Mateus-Resende-Ottoni)
+- [Mateus Ribeiro Fernandes](https://github.com/L0L0VIS)
 
-> Trabalho prático da disciplina de Algoritmos e Estruturas de Dados III — PUC Minas (2025)
-> Desenvolvido em dupla com [@Mateus-Resende-Ottoni](https://github.com/Mateus-Resende-Ottoni)
 
----
+# Resumo de funcionalidades
 
-## Sobre o projeto
+## O que o programa faz?
+O programa permite a criação das entidades *Série*, *Episódio* e *Ator* (as quais herdam da interface *Registro*) , que contêm os seguintes atributos:
 
-O PUCFlix é um sistema CRUD de terminal para gerenciamento de um catálogo de streaming. O diferencial técnico está na camada de persistência e indexação: **nenhuma biblioteca de banco de dados foi utilizada**. Todas as estruturas de indexação foram implementadas do zero e persistidas em arquivos binários próprios.
+Série:
+- ID
+- Nome
+- Sinopse
+- Ano de lançamento
+- Streaming
 
-O sistema gerencia três entidades — `Serie`, `Episodio` e `Ator` — com as seguintes relações:
-- **1:N** entre Série e Episódio (uma série possui vários episódios)
-- **N:N** entre Série e Ator (uma série tem vários atores; um ator aparece em várias séries)
+Episódio:
+- ID
+- ID Serie
+- Nome
+- Número
+- Temporada
+- Data de lançamento
+- Duração
 
----
+Ator:
+- ID
+- Nome
 
-## Estruturas de dados implementadas
+As entidades criadas são armazenadas em forma de arquivo (um para cada tipo), além de cada arquivo ser acompanhado por arquivos de índice, os quais facilitam a busca, usando a estrutura provida em *HashExtensivel*. Além disso, há a implementação da conexão entre as entidades, feita pela estrutura *ArvoreBMais*, as quais existem em duas formas:
+- Relação 1:N entre Série e Episódio: *Episódio* contém em si uma chave estrangeira de *Série*. Para essa relação, há uma árvore B+ que conecta uma série a seus episódios.
+- Relação N:N entre Série e Ator: Duas árvores B+, ambas utilizando do *ParIDID*, uma organizada segundo o ID da *Série*, e outra pelo ID do *Ator*.
+Ademais, toda entidade possui em seus respectivos menus um método que permite a busca usando de termos chave, usando como base uma lista invertida atualizada na criação de cada entidade.
 
-### Hash Extensível
-Índice direto para busca por ID em O(1) amortizado. Implementado com estrutura de Diretório e Cestos, com suporte a crescimento dinâmico quando um cesto atinge capacidade máxima.
+## Nosso trabalho
+Nosso trabalho foi de converter e adaptar as template mencionadas anteriormente, considerando as diferentes necessidades das entidades com as quais trabalhamos, como a entidade *Episódio* tendo referência à classe *Série*. Tivemos dificuldade especialmente no que diz respeito a tratar as estruturas *ArvoreBMais* e *HashExtensivel*, a considerar o quão detalhado os seus códigos são, havendo dificuldades especialmente no que diz respeito ao método de deletar.
 
-### Árvore B+
-Utilizada para dois propósitos distintos:
-- **Relação 1:N** (Série → Episódios): indexada por `ChaveComposta(idSerie, idEpisodio)`
-- **Relação N:N** (Série ↔ Ator): duas árvores B+ com `ParIDID`, uma por lado da relação
+## Resumo via checklist
+- [X] *"O índice invertido com os termos dos títulos das séries foi criado usando a classe ListaInvertida?"*
+- [X] *"O índice invertido com os termos dos títulos dos episódios foi criado usando a classe ListaInvertida?"*
+- [X] *"O índice invertido com os termos dos nomes dos atores foi criado usando a classe ListaInvertida?"*
+- [X] *"É possível buscar séries por palavras usando o índice invertido?"*
+- [X] *"É possível buscar episódios por palavras usando o índice invertido?"*
+- [X] *"É possível buscar atores por palavras usando o índice invertido?"*
+- [X] *"O trabalho está completo?"*
+- [X] *"O trabalho é original e não a cópia de um trabalho de outro grupo?"*
 
-### Lista Invertida
-Índice de busca por texto: cada palavra dos títulos e nomes é tokenizada e mapeada para os registros que a contêm, permitindo busca por termos parciais em qualquer entidade.
 
-### Arquivo sequencial com cabeçalho
-Formato base de persistência de todas as entidades. O cabeçalho registra o último ID utilizado e o endereço do último registro deletado (para reaproveitamento de espaço).
+# Funcionalidades das classes
+## *Arquivos*
 
----
+### Arquivo
+Formato base do arquivo para salvar informações das entidades, contendo os métodos de CRUD, e cabeçalho que registra último ID e último espaço com registro deletado.
 
-## Tecnologias
+### ArquivoAtor
+Estrutura e métodos de arquivo adaptados à entidade *Ator*, incluindo métodos para associar a séries.
+### ArquivoEpisodio
+Estrutura e métodos de arquivo adaptados à entidade *Episódio*, incluindo métodos para recuperar e deletar grupo de episódios com base no ID de série.
+### ArquivoSerie
+Estrutura e métodos de arquivo adaptados à entidade *Série*, incluindo métodos para associar a atores.
 
-- **Java** — linguagem principal
-- **Arquivos binários** — persistência sem banco de dados
-- **Estruturas próprias** — Hash Extensível, Árvore B+, Lista Invertida
+## *Entidades*
 
----
+### Registro
+Interface base para composição das entidades, contendo os métodos que são necessários de forma universal.
 
-## Estrutura do repositório
+### ChaveComposta
+Chave usada para organização da entidade *Episodio* na estrutura *ArvoreBMais*.
+### ParIDEndereco
+Chave usada como indice direto na estrutura *HashExtensivel*.
+### ParIDID
+Chave usada como conexão das entidades *Ator* e *Série* na estrutura *ArvoreBMais*.
+### ParNomeID
+Chave usada como indice indireto pela entidade *Serie* na estrutura *HashExtensivel*.
 
-```
-PucFlix/
-├── arquivos/
-│   ├── Arquivo.java              # classe base de persistência com CRUD
-│   ├── ArquivoSerie.java         # persistência + indexação de séries
-│   ├── ArquivoEpisodio.java      # persistência + indexação de episódios
-│   └── ArquivoAtor.java          # persistência + indexação de atores
-├── entidades/
-│   ├── Serie.java
-│   ├── Episodio.java
-│   ├── Ator.java
-│   ├── ChaveComposta.java        # chave para relação 1:N na Árvore B+
-│   ├── ParIDID.java              # chave para relação N:N na Árvore B+
-│   ├── ParIDEndereco.java        # chave para índice no Hash Extensível
-│   └── ParNomeID.java            # chave para índice indireto
-├── estruturas/
-│   ├── ArvoreBMais.java          # implementação da Árvore B+
-│   ├── RegistroArvoreBMais.java  # interface para elementos da Árvore B+
-│   ├── HashExtensivel.java       # implementação do Hash Extensível
-│   ├── RegistroHashExtensivel.java
-│   ├── ListaInvertida.java       # implementação da Lista Invertida
-│   └── SistemaBusca.java        # camada de busca por termos
-├── menus/
-│   ├── MenuSeries.java
-│   ├── MenuEpisodio.java
-│   └── MenuAtor.java
-└── Principal.java                # ponto de entrada
-```
+### Ator
+Estrutura básica da entidade *Ator*, contendo os atributos e seus respectivos gets e sets.
+### Episodio
+Estrutura básica da entidade *Episodio*, contendo os atributos e seus respectivos gets e sets.
+### Serie
+Estrutura básica da entidade *Serie*, contendo os atributos e seus respectivos gets e sets.
 
----
+### ElementoLista
+Estrutura básica da entidade *ElementoLista*, componente da estrutura  *ListaInvertida*
 
-## Como executar
+## *Estruturas*
 
-**Pré-requisito:** Java 11+
+### RegistroArvoreBMais
+Interface com os necessário métodos à estrutura *ArvoreBMais*.
+### ArvoreBMais
+Estrutura *ArvoreBMais*, com métodos de inserção de novo elemento (que possui os necessários meios para aumentar o tamanho atual da estrutura quando o número de elementos ultrapassar o máximo atual), leitura e remoção.
 
-```bash
-# Compile todos os arquivos
-javac -d . **/*.java
+### RegistroHashExtensivel
+Interface com os necessário métodos à estrutura *HashExtensivel*.
+### Hash Extensivel
+Estrutura *HashExtensivel*, com métodos de leitura, inserção, atualização e remoção. Divide-se em Diretório e Cesto, em acordo com aquilo a ser salvo.
 
-# Execute
-java Principal
-```
+### ListaInvertida
+Estrutura contendo a lógica básica de criação, alteração e exclusão da Lista Invertida, utilizada no processo de buscas de títulos e nomes de entidades.
+### SistemaBusca
+Implementação principal da Lista Invertida, intermediando o processo entre entidades para uso da estrutura e sua aplicação prática.
 
-> Os arquivos de dados (`.db`) são gerados automaticamente na pasta `dados/` na primeira execução.
+## *Menus*
 
----
+### MenuAtor
+Acesso e chamada via interface às operações CRUD da entidade *Ator*.
+### MenuEpisodio
+Acesso e chamada via interface às operações CRUD da entidade *Episodio*.
+### MenuSeries
+Acesso e chamada via interface às operações CRUD da entidade *Serie*.
 
-## Funcionalidades
-
-| Entidade | Criar | Ler | Atualizar | Deletar | Busca por texto |
-|----------|-------|-----|-----------|---------|-----------------|
-| Série    | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Episódio | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Ator     | ✓ | ✓ | ✓ | ✓ | ✓ |
-
-Todas as operações de busca por ID utilizam o Hash Extensível. Relações entre entidades são gerenciadas pelas Árvores B+. A busca por termos usa a Lista Invertida.
-
----
-
-## Desafios técnicos
-
-A maior dificuldade foi adaptar as operações de **deleção** nas estruturas de Hash Extensível e Árvore B+, que exigem redistribuição de elementos e atualização de múltiplos ponteiros em arquivo. A relação N:N entre Série e Ator também demandou sincronização entre duas Árvores B+ distintas para garantir consistência nas duas direções.
-
----
-
-## Autores
-
-**Mateus Ribeiro Fernandes** — [@L0L0VIS](https://github.com/L0L0VIS)
-**Mateus Resende Ottoni** — [@Mateus-Resende-Ottoni](https://github.com/Mateus-Resende-Ottoni)
-
-Ciência da Computação — PUC Minas
-
----
-
-*Parte 1 do projeto: [TP-Aeds3](https://github.com/L0L0VIS/TP-Aeds3)*
+## Principal
+Acesso via interface aos menus das respectivas classes.
