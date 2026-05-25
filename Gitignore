@@ -1,0 +1,17 @@
+# Compilados Java
+*.class
+ 
+# Arquivos de dados gerados em runtime
+dados/
+ 
+# macOS
+.DS_Store
+__MACOSX/
+ 
+# IDEs
+.vscode/
+.idea/
+*.iml
+ 
+# Logs
+*.log
